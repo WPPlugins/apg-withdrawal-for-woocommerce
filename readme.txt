@@ -4,10 +4,10 @@ Donate link: https://artprojectgroup.es/tienda/donacion
 Tags: withdrawal, right of withdrawal, woocommerce, refund, consumer rights
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 0.7.3
+Stable tag: 0.7.4
 Requires PHP: 7.4
 WC requires at least: 7.0
-WC tested up to: 11.1.2
+WC tested up to: 11.2.1
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -22,7 +22,7 @@ Add to WooCommerce an online withdrawal workflow with customer form, My Account 
 * Configurable withdrawal window (days) and deadline source (completed or created date).
 * Optional extra grace days on top of the standard withdrawal window.
 * Active request detection: hides the withdrawal button if a request is already open for the order.
-* Optional digital-content waiver checkbox at checkout (both classic shortcode and block-based checkout): a configurable selector chooses when to display it — never, only on virtual products (or per-product `_apg_withdrawal_type = digital`), on every order, or on selected categories and/or selected products. The customer's choice is persisted to order meta as legal evidence.
+* Optional digital-content waiver checkbox at checkout (both classic shortcode and block-based checkout): a single excluding selector chooses when to display it — never, on products classified as digital content, or on every order. **Which products count is decided exclusively by the per-product / per-category "Withdrawal type", never by whether the product is virtual or downloadable**: the product's own type is read first and, when it keeps the default `allowed`, it is inherited from its categories with the most restrictive one winning. The customer's choice is persisted to order meta as a structured log — the exact label shown, UTC timestamp, IP, user agent and checkout type — as legal evidence.
 * Admin request log with full request details (custom post type), status views with counts, bulk status changes and sortable status column.
 * Own WooCommerce order status *Withdrawal requested*, optionally applied to the order as soon as a declaration is received, so affected orders can be filtered, sorted and bulk-edited with the native tools.
 * Optional refund account (IBAN) validated with the international control digits (ISO 7064 MOD-97-10).
@@ -86,7 +86,7 @@ Typical recommended placements:
 * The site footer, so the link is reachable from any page.
 * The *My Account* menu (the per-order action is already added; you can also add a top-level menu item linking to the public form).
 * The Terms and Conditions / Privacy Policy pages, alongside the rest of the consumer information required by Article 6.1.h of Directive 2011/83/EU.
-* The order processing / completed emails (the plugin already injects the link there automatically via `woocommerce_email_after_order_table`).
+* The order processing / completed emails (the plugin already injects the link there automatically via `woocommerce_email_after_order_table`, except on orders whose products are all excluded from the right of withdrawal).
 
 = What happens if my store does not offer the withdrawal function? =
 Article 11a of Directive 2011/83/EU has applied throughout the EU since 19 June 2026, regardless of whether each Member State has transposed it. Spain had not done so at the time of this release — the European Commission issued a reasoned opinion against Spain in June 2026 — but the obligation applies by direct effect, and non-compliance is penalised through the general regime of the TRLGDCU, whose fines reach 100,000 € for minor infringements, 1,000,000 € for serious ones and 4,000,000 € (or 4% of the turnover in Spain, whichever is higher) for very serious ones. Check the regime applicable in your own country: this note is informative and is not legal advice.
@@ -130,6 +130,13 @@ The plugin does not delete withdrawal request records automatically. As a genera
 6. Edit withdrawal screen with full request details and status history.
 
 == Changelog ==
+= 0.7.4 =
+* A withdrawal request already on file is no longer registered a second time when the customer submits the form more than once.
+* An order already withdrawn from in full no longer accepts further requests, whether for the whole order again or for some of its products.
+* The anti-spam field no longer drags the page sideways on right-to-left sites (Arabic, Hebrew, Persian).
+* Orders whose products are all excluded from the right of withdrawal no longer carry the withdrawal link in their emails, with a new `apg_withdrawal_show_order_link` filter to override it.
+* Compatibility with WooCommerce 11.2.1 verified.
+
 = 0.7.3 =
 * The Withdrawal tab of My Account now opens with its own heading, like every other account section, instead of starting straight into a notice. New `apg_withdrawal_account_title` filter to change it or remove it.
 * The form now loads its stylesheet when it is inserted with the shortcode in a widget or a block template, where it used to ask for a handle that only exists in the admin and came out unstyled.
@@ -222,8 +229,8 @@ The plugin does not delete withdrawal request records automatically. As a genera
 * Initial release.
 
 == Upgrade Notice ==
-= 0.7.3 =
-* The Withdrawal tab of My Account was missing its heading, which left the section untitled and opening with a notice. Cosmetic release; nothing changes in how requests are registered.
+= 0.7.4 =
+* Clicking the confirmation button more than once registered one request per click. A repeated submission is now recognised and answered with the request already on file.
 
 == Thanks ==
 Thanks to everyone who uses the plugin, helps improve it, makes a donation or encourages us with their comments.
